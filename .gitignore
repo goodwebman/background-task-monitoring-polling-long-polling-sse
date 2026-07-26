@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.local
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+*.log
+
+# вендорённый ui-kit: клонируется и собирается через `npm run setup:ui-kit`
+vendor/
