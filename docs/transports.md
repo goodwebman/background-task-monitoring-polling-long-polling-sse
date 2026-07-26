@@ -437,6 +437,12 @@ sticky sessions по балансировщику, pub/sub (Redis/NATS) для �
 10. **WebSocket там, где хватило бы SSE** — вдвое больше кода на реконнект и
     восстановление состояния ради канала, которым никто не пользуется.
 
+## Дальше
+
+Как это встраивается в реальное приложение — [production.md](production.md): RTK Query и
+TanStack Query для REST, Apollo для GraphQL, различия React SPA и Next.js, чеклист
+прод-готовности.
+
 ## Что почитать
 
 - [WHATWG HTML: Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html) —
