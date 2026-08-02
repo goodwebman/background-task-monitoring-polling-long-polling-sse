@@ -36,9 +36,9 @@ function describeError(cause: unknown): string {
  */
 export function useJobPolling(
   jobId: string | null,
-  { intervalMs = DEFAULT_POLL_INTERVAL_MS, enabled = true }: IJobTransportOptions = {},
+  { intervalMs = DEFAULT_POLL_INTERVAL_MS, enabled = true, onSettled }: IJobTransportOptions = {},
 ): IJobTransportResult {
-  const runtime = useTransportRuntime(jobId);
+  const runtime = useTransportRuntime(jobId, { onSettled });
   const [connection, setConnection] = useState<ConnectionState>('idle');
   const [error, setError] = useState<string | null>(null);
 

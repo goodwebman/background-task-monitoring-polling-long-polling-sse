@@ -29,9 +29,9 @@ const REQUEST_TIMEOUT_MS = 30_000;
  */
 export function useJobLongPolling(
   jobId: string | null,
-  { enabled = true }: IJobTransportOptions = {},
+  { enabled = true, onSettled }: IJobTransportOptions = {},
 ): IJobTransportResult {
-  const runtime = useTransportRuntime(jobId);
+  const runtime = useTransportRuntime(jobId, { onSettled });
   const [connection, setConnection] = useState<ConnectionState>('idle');
   const [error, setError] = useState<string | null>(null);
 

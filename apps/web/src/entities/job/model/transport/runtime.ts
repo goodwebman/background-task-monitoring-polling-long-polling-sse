@@ -8,7 +8,17 @@ import {
   type ITransportStats,
 } from '@/shared/transport';
 
+import { isTerminalStatus } from '../../api/schemas';
 import type { IJobState } from '../job-state';
+
+export interface ITransportRuntimeOptions {
+  /**
+   * Задача дошла до терминального состояния. Именно событие, а не производное
+   * состояние: потребителю нужен момент перехода, и приходит он из обработчика
+   * транспорта, а не из рендера.
+   */
+  readonly onSettled?: ((status: IJobState['status']) => void) | undefined;
+}
 
 export interface ITransportRuntime {
   readonly collector: TransportStatsCollector;
@@ -34,17 +44,37 @@ export interface ITransportRuntime {
  * и хук стартует с чистого листа. Так не бывает кадра, где новый транспорт показывает
  * чужие счётчики.
  */
-export function useTransportRuntime(jobId: string | null): ITransportRuntime {
+export function useTransportRuntime(
+  jobId: string | null,
+  { onSettled }: ITransportRuntimeOptions = {},
+): ITransportRuntime {
   const collector = useLazyValue(() => new TransportStatsCollector());
   const [job, setJob] = useState<IJobState | null>(null);
   const jobRef = useRef<IJobState | null>(null);
   const pendingLatency = useRef<number[]>([]);
+  const settledRef = useRef(false);
 
   const stats = useSyncExternalStore(collector.subscribe, collector.getSnapshot);
+
+  // Колбэк читается через ref, а не через deps: он приходит из пропсов
+  // потребителя, а `commit` обязан остаться стабильным — он сидит в deps
+  // эффектов всех трёх транспортов, и его пересоздание переоткрывало бы
+  // соединение на каждый рендер родителя.
+  const onSettledRef = useRef(onSettled);
+  useEffect(() => {
+    onSettledRef.current = onSettled;
+  });
 
   const commit = useCallback((next: IJobState) => {
     jobRef.current = next;
     setJob(next);
+
+    // Ровно один раз за жизнь хука: смена задачи или транспорта — это ремоунт,
+    // и флаг вместе с остальным состоянием стартует заново.
+    if (!settledRef.current && isTerminalStatus(next.status)) {
+      settledRef.current = true;
+      onSettledRef.current?.(next.status);
+    }
   }, []);
 
   const queueLatency = useCallback((serverTs: number) => {

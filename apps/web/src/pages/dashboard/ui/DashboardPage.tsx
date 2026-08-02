@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { UICard, UISeparator } from 'my-ui-kit';
 
 import { DEFAULT_POLL_INTERVAL_MS, type IJobSnapshot } from '@/entities/job';
@@ -12,8 +12,23 @@ export function DashboardPage() {
   const [transport, setTransport] = useState<TransportKind>('polling');
   const [intervalMs, setIntervalMs] = useState<number>(DEFAULT_POLL_INTERVAL_MS);
   const [jobId, setJobId] = useState<string | null>(null);
+  /**
+   * Пока задача не завершилась, запустить следующую нельзя.
+   *
+   * Флаг, а не вывод из `jobId`: сам по себе id живёт и после финала — монитор
+   * продолжает показывать результат прогона, и разблокировать форму по «id
+   * исчез» было бы нечем. Ставится при создании, снимается по терминальному
+   * событию из транспорта.
+   */
+  const [isJobRunning, setIsJobRunning] = useState(false);
 
-  const handleCreated = (job: IJobSnapshot): void => setJobId(job.id);
+  const handleCreated = (job: IJobSnapshot): void => {
+    setJobId(job.id);
+    setIsJobRunning(true);
+  };
+
+  // Стабильная ссылка: колбэк уезжает в опции транспортных хуков.
+  const handleSettled = useCallback(() => setIsJobRunning(false), []);
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-7xl px-6 py-8">
@@ -36,7 +51,7 @@ export function DashboardPage() {
               <UICard.Description>Чем короче шаг, тем плотнее поток событий</UICard.Description>
             </UICard.Header>
             <UICard.Content>
-              <CreateJobForm onCreated={handleCreated} />
+              <CreateJobForm onCreated={handleCreated} disabled={isJobRunning} />
             </UICard.Content>
           </UICard>
 
@@ -62,6 +77,7 @@ export function DashboardPage() {
             transport={transport}
             jobId={jobId}
             intervalMs={intervalMs}
+            onSettled={handleSettled}
           />
 
           <UISeparator />

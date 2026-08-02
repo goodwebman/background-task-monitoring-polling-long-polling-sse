@@ -6,6 +6,11 @@ export interface IJobTransportOptions {
   /** Пауза между опросами. Имеет смысл только для polling. */
   readonly intervalMs?: number;
   readonly enabled?: boolean;
+  /**
+   * Задача дошла до терминального состояния. Вызывается один раз за сеанс —
+   * из обработчика транспорта, в момент применения события.
+   */
+  readonly onSettled?: (status: IJobState['status']) => void;
 }
 
 /**

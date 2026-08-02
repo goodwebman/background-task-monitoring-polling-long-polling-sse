@@ -46,9 +46,9 @@ function estimateFrameBytes(type: string, id: string, data: string): number {
  */
 export function useJobSse(
   jobId: string | null,
-  { enabled = true }: IJobTransportOptions = {},
+  { enabled = true, onSettled }: IJobTransportOptions = {},
 ): IJobTransportResult {
-  const runtime = useTransportRuntime(jobId);
+  const runtime = useTransportRuntime(jobId, { onSettled });
   // Стартовое состояние выводится из props, а не выставляется эффектом: хук
   // пересоздаётся вместе с виджетом при смене задачи или транспорта.
   const [connection, setConnection] = useState<ConnectionState>(() =>

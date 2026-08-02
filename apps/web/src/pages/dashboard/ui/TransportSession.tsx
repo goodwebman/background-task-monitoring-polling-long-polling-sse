@@ -7,6 +7,8 @@ interface ITransportSessionProps {
   readonly transport: TransportKind;
   readonly jobId: string | null;
   readonly intervalMs: number;
+  /** Задача завершилась — форма запуска снова разблокируется. */
+  readonly onSettled: () => void;
 }
 
 /**
@@ -18,8 +20,16 @@ interface ITransportSessionProps {
  * Ремоунт вместо ручного сброса эффектом заодно гарантирует, что не останется кадра
  * со смешанными данными.
  */
-export function TransportSession({ transport, jobId, intervalMs }: ITransportSessionProps) {
-  const { job, connection, stats, error } = useJobTransport(transport, jobId, { intervalMs });
+export function TransportSession({
+  transport,
+  jobId,
+  intervalMs,
+  onSettled,
+}: ITransportSessionProps) {
+  const { job, connection, stats, error } = useJobTransport(transport, jobId, {
+    intervalMs,
+    onSettled,
+  });
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
