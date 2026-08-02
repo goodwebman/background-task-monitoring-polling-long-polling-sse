@@ -18,6 +18,20 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+    /**
+     * Один экземпляр React на бандл — не оптимизация, а условие работоспособности.
+     *
+     * `my-ui-kit` подключён как `file:`-зависимость, и Vite резолвит её импорты от
+     * реального пути (`vendor/ui-kit/dist/`), а не от места симлинка. Если рядом
+     * окажется `vendor/ui-kit/node_modules/react` — а он окажется, react лежит в
+     * devDependencies ui-kit и приезжает при его сборке, — в бандл попадут два
+     * React. Хуки компонентов ui-kit пойдут во второй, у которого нет активного
+     * диспетчера: `Cannot read properties of null (reading 'useId')` и белый экран.
+     *
+     * Ловится только на чистой установке (на Vercel), поэтому фикс декларативный,
+     * а не «удалить лишний node_modules и надеяться».
+     */
+    dedupe: ['react', 'react-dom'],
   },
   server: {
     port: PORT,

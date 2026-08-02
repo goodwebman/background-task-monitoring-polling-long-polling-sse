@@ -9,7 +9,7 @@
  * Скрипт идемпотентен: повторный запуск ничего не переделывает.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +38,21 @@ if (!existsSync(join(UI_KIT_DIR, 'node_modules'))) {
 
 if (!existsSync(join(UI_KIT_DIR, 'dist', 'index.js'))) {
   run('npm', ['run', 'build'], UI_KIT_DIR);
+}
+
+/**
+ * Зависимости ui-kit нужны только его сборке — после неё они вредны.
+ *
+ * В `devDependencies` ui-kit лежит react, и оставленный рядом с `dist/`
+ * `node_modules/react` даёт второй экземпляр React в бандле фронта: хуки
+ * ui-kit-компонентов уходят в React без активного диспетчера и приложение
+ * падает на первом же `useId`. От этого же защищает `resolve.dedupe` в
+ * vite.config, но чинить лучше причину, а не только симптом — заодно экономятся
+ * сотни мегабайт в артефакте сборки.
+ */
+if (existsSync(join(UI_KIT_DIR, 'node_modules'))) {
+  console.log('$ rm -rf vendor/ui-kit/node_modules');
+  rmSync(join(UI_KIT_DIR, 'node_modules'), { recursive: true, force: true });
 }
 
 console.log('vendor/ui-kit готов');
