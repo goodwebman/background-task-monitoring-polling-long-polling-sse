@@ -84,7 +84,7 @@ Polling почти всегда отдаёт снимок, long polling и SSE �
 ```
 
 В проекте: [`use-job-polling.ts`](../apps/web/src/entities/job/model/transport/use-job-polling.ts)
-и [`GET /api/jobs/:id`](../apps/server/src/routes/jobs.ts).
+и [`GET /api/jobs/:id`](../apps/server/src/http/handlers.ts).
 
 ### Что делает polling приличным
 
@@ -155,8 +155,8 @@ if (ifNoneMatchSatisfied(request.headers['if-none-match'], etag)) {
 ```
 
 В проекте: [`use-job-long-polling.ts`](../apps/web/src/entities/job/model/transport/use-job-long-polling.ts),
-[`GET /api/jobs/:id/updates`](../apps/server/src/routes/long-poll.ts) и ядро ожидания
-[`waiter.ts`](../apps/server/src/core/waiter.ts).
+[`GET /api/jobs/:id/updates`](../apps/server/src/http/handlers.ts) и расписание событий, до
+которого хендлер спит, — [`schedule.ts`](../apps/server/src/core/schedule.ts).
 
 ### Что важно сделать правильно
 
@@ -230,7 +230,7 @@ request.raw.on('close', () => controller.abort());
 ```
 
 В проекте: [`use-job-sse.ts`](../apps/web/src/entities/job/model/transport/use-job-sse.ts),
-[`GET /api/jobs/:id/stream`](../apps/server/src/routes/stream.ts) и сериализация
+[`GET /api/jobs/:id/stream`](../apps/server/src/http/handlers.ts) и сериализация
 [`sse.ts`](../apps/server/src/core/sse.ts).
 
 ### Формат

@@ -9,3 +9,9 @@ coverage/
 
 # вендорённый ui-kit: клонируется и собирается через `npm run setup:ui-kit`
 vendor/
+
+# Vercel CLI: линк проекта и выкачанное окружение
+.vercel/
+.env
+.env.local
+.env*.local

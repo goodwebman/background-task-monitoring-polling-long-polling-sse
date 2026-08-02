@@ -33,7 +33,7 @@ export default tseslint.config(
   },
 
   {
-    files: ['apps/server/**/*.ts'],
+    files: ['apps/server/**/*.ts', 'api/**/*.ts'],
     languageOptions: {
       globals: globals.node,
     },
@@ -72,9 +72,10 @@ export default tseslint.config(
     },
   },
 
-  // Конфиги живут вне tsconfig проектов — типизированные правила к ним неприменимы.
+  // Конфиги и служебные скрипты живут вне tsconfig проектов — типизированные
+  // правила к ним неприменимы.
   {
-    files: ['eslint.config.js', '**/*.config.{js,ts}'],
+    files: ['eslint.config.js', '**/*.config.{js,ts}', 'scripts/**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: {
       globals: globals.node,

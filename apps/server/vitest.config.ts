@@ -6,7 +6,7 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/core/**/*.ts', 'src/routes/**/*.ts'],
+      include: ['src/core/**/*.ts', 'src/http/**/*.ts', 'src/db/jobs-repo.ts'],
       reporter: ['text', 'html'],
     },
   },

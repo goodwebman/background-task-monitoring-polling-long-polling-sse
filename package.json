@@ -11,25 +11,26 @@
     "node": ">=22"
   },
   "scripts": {
-    "setup:ui-kit": "npm --prefix vendor/ui-kit ci --ignore-scripts && npm --prefix vendor/ui-kit run build",
-    "dev": "concurrently -n server,web -c yellow,cyan \"npm:dev:server\" \"npm:dev:web\"",
-    "dev:server": "npm run dev -w @app/server",
+    "setup:ui-kit": "node scripts/setup-ui-kit.mjs",
+    "dev": "vercel dev",
     "dev:web": "npm run dev -w @app/web",
-    "build": "npm run build -w @app/server && npm run build -w @app/web",
+    "db:migrate": "node scripts/migrate.mjs",
+    "env:pull": "vercel env pull .env.local",
+    "build": "npm run build -w @app/web",
     "test": "npm run test -w @app/server && npm run test -w @app/web",
     "test:coverage": "npm run test:coverage -w @app/server && npm run test:coverage -w @app/web",
-    "typecheck": "npm run typecheck -w @app/server && npm run typecheck -w @app/web",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck -w @app/server && npm run typecheck -w @app/web",
     "lint": "eslint ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "concurrently": "^10.0.4",
     "eslint": "^10.8.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.65.0"
+    "typescript-eslint": "^8.65.0",
+    "vercel": "^58.4.4"
   },
   "allowScripts": {
     "esbuild@0.28.1": true,

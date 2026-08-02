@@ -1,0 +1,43 @@
+/**
+ * Готовит `vendor/ui-kit` к сборке фронта.
+ *
+ * UI-kit живёт в отдельном репозитории и подключён как `file:`-зависимость, а
+ * `vendor/` не коммитится. Локально это разовая команда, но на Vercel сборка
+ * стартует с чистого клона — значит клонировать и собирать ui-kit надо на этапе
+ * install, до того как npm попытается разрешить `file:../../vendor/ui-kit`.
+ *
+ * Скрипт идемпотентен: повторный запуск ничего не переделывает.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const UI_KIT_DIR = join(ROOT, 'vendor', 'ui-kit');
+const UI_KIT_REPO = 'https://github.com/goodwebman/UI-KIT-goodwebman.git';
+
+function run(command, args, cwd = ROOT) {
+  console.log(`$ ${command} ${args.join(' ')}`);
+  const result = spawnSync(command, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
+
+  if (result.status !== 0) {
+    throw new Error(`${command} ${args.join(' ')} завершился с кодом ${result.status}`);
+  }
+}
+
+if (!existsSync(join(UI_KIT_DIR, 'package.json'))) {
+  run('git', ['clone', '--depth', '1', UI_KIT_REPO, UI_KIT_DIR]);
+}
+
+if (!existsSync(join(UI_KIT_DIR, 'node_modules'))) {
+  // Без --ignore-scripts: сборке нужен нативный бинарник esbuild, который
+  // ставится именно постинсталл-скриптом.
+  run('npm', ['ci'], UI_KIT_DIR);
+}
+
+if (!existsSync(join(UI_KIT_DIR, 'dist', 'index.js'))) {
+  run('npm', ['run', 'build'], UI_KIT_DIR);
+}
+
+console.log('vendor/ui-kit готов');

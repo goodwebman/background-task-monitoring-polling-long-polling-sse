@@ -74,13 +74,13 @@ export function DashboardPage() {
               <code className="rounded bg-muted px-1 py-0.5 font-mono">docs/transports.md</code>.
             </p>
             <p>
-              Чтобы посмотреть реконнект, порвите соединения на сервере:{' '}
-              <code className="rounded bg-muted px-1 py-0.5 font-mono">
-                POST /api/debug/drop-streams
-              </code>
-              . Задачи при этом остаются в памяти — SSE вернётся сам и доиграет пропущенное по
-              Last-Event-ID, long polling переподключится по backoff. Убивать процесс для этой
-              проверки бесполезно: вместе с ним исчезнет и задача.
+              Реконнект показывать нечем не приходится: SSE-поток живёт{' '}
+              <code className="rounded bg-muted px-1 py-0.5 font-mono">110 с</code> и закрывается
+              сам — у serverless-функции есть предел выполнения. Запустите задачу подлиннее
+              (400 шагов по 500 мс) и не трогайте вкладку: на второй минуте «Переподключений»
+              станет 1, а «Событий пропущено» останется нулём — браузер вернулся сам и доиграл
+              пропущенное по Last-Event-ID. Оборвать руками тоже можно: DevTools → Network →
+              Offline на пару секунд.
             </p>
           </div>
         </main>

@@ -3,23 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "src/server.ts",
+  "description": "Ядро API: детерминированное расписание задачи, доступ к Neon и web-хендлеры для Vercel Functions",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "start": "node dist/server.js",
-    "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "fastify": "^5.10.0"
+    "@neondatabase/serverless": "^1.1.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
     "@vitest/coverage-v8": "^4.1.10",
-    "tsx": "^4.23.1",
     "vitest": "^4.1.10"
   }
 }

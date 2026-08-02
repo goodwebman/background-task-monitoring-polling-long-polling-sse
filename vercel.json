@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "node scripts/setup-ui-kit.mjs && npm install",
+  "buildCommand": "npm run build -w @app/web",
+  "outputDirectory": "apps/web/dist",
+  "devCommand": "npm run dev -w @app/web",
+  "functions": {
+    "api/jobs/[id]/stream.ts": {
+      "supportsCancellation": true
+    },
+    "api/jobs/[id]/updates.ts": {
+      "supportsCancellation": true
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

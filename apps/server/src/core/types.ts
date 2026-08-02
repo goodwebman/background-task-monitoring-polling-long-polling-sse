@@ -69,20 +69,27 @@ export interface IJobSpec {
   readonly failAtStep: number | null;
 }
 
-export interface IJobRecord {
+/**
+ * Всё, что о задаче хранится в Neon — одна строка.
+ *
+ * Ни статуса, ни прогресса, ни журнала событий тут нет и быть не может: они
+ * выводятся из `spec` + `createdAt` + `cancelledAt` чистой функцией (см.
+ * `schedule.ts`). Serverless-инстансов много и живут они миллисекунды — любое
+ * «накопленное» состояние пришлось бы писать в БД на каждый тик задачи. Здесь же
+ * запись неизменна с момента создания, а единственная мутация за всю жизнь
+ * задачи — простановка `cancelledAt`.
+ *
+ * Время храним эпохой в мс (`bigint`), а не `timestamptz`: и генератор событий, и
+ * клиентские метрики считают в мс, а конвертация туда-обратно только добавила бы
+ * потерю точности и часовые пояса на ровном месте.
+ */
+export interface IJobRow {
   readonly id: string;
   readonly spec: IJobSpec;
+  /** Момент создания — нулевая точка виртуальных часов задачи. */
   readonly createdAt: number;
-  status: JobStatus;
-  progress: number;
-  step: number;
-  finishedAt: number | null;
-  result: string | null;
-  error: string | null;
-  /** ++ на каждое событие. Основа ETag: версия меняется — ресурс изменился. */
-  version: number;
-  logs: ILogEntry[];
-  events: IJobEvent[];
+  /** Момент отмены или null. Единственное изменяемое поле строки. */
+  readonly cancelledAt: number | null;
 }
 
 export interface IJobSnapshot {
@@ -126,5 +133,3 @@ export interface IUpdatesResponse {
   /** true — сервер отпустил запрос по таймауту, событий не появилось. */
   readonly timedOut: boolean;
 }
-
-export type JobEventListener = (event: IJobEvent) => void;

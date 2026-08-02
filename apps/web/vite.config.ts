@@ -4,7 +4,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
-const API_ORIGIN = process.env['API_ORIGIN'] ?? 'http://127.0.0.1:3001';
+/**
+ * Порт диктует `vercel dev`: он поднимает этот сервер как `devCommand` и
+ * подставляет свободный порт в `PORT`, а сам садится на 3000 и раздаёт оттуда и
+ * статику, и функции из `/api`. Прокси на API поэтому не нужен — фронт и функции
+ * и так в одном origin, как в проде.
+ */
+const PORT = Number(process.env['PORT'] ?? 5173);
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -14,16 +20,11 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: PORT,
+    strictPort: true,
     // Явный IPv4: дефолтный `localhost` на Windows слушает только ::1, и часть
     // инструментов (curl, health-чеки) в него не попадает.
     host: '127.0.0.1',
-    // Прокси на API держит фронт и бэкенд в одном origin: без него не было бы
-    // ни cookie, ни честного `transferSize` в Performance API (он занулён для
-    // кросс-оригинных ответов без Timing-Allow-Origin).
-    proxy: {
-      '/api': { target: API_ORIGIN, changeOrigin: true },
-    },
   },
   test: {
     environment: 'jsdom',
