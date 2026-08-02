@@ -27,6 +27,19 @@ function run(command, args, cwd = ROOT) {
 }
 
 if (!existsSync(join(UI_KIT_DIR, 'package.json'))) {
+  /**
+   * Каталог может существовать без исходников — и это не гипотетический случай.
+   *
+   * Vercel восстанавливает из build cache все `**\/node_modules`, в том числе
+   * `vendor/ui-kit/node_modules`. Сами исходники ui-kit в кэш не попадают: их нет
+   * в git (`vendor/` в .gitignore) и берутся они клоном. Итог — каталог есть,
+   * `package.json` в нём нет, а `git clone` в непустой каталог падает с кодом 128
+   * и роняет весь install.
+   */
+  if (existsSync(UI_KIT_DIR)) {
+    console.log('$ rm -rf vendor/ui-kit  (остатки build cache без исходников)');
+    rmSync(UI_KIT_DIR, { recursive: true, force: true });
+  }
   run('git', ['clone', '--depth', '1', UI_KIT_REPO, UI_KIT_DIR]);
 }
 
